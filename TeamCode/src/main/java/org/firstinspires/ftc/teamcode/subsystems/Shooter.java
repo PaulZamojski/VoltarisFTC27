@@ -5,6 +5,7 @@ import java.util.concurrent.TimeUnit;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.variables.Constants;
@@ -19,10 +20,16 @@ public class Shooter {
     public final double SERVO_OPEN = 0.300;
     public final double SERVO_CLOSED = 0.777;
 
+    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12.0);
+
     public Shooter(HardwareMap hwMap){
         shootingMotor=hwMap.get(DcMotorEx.class,"shooter");
+        shootingMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shootingMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shootingMotor.setPower(0.0);
+        shootingMotor.setVelocity(0.0);
+
+        shootingMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
         shootingGate=hwMap.get(Servo.class, "shootGate");
         shootingGate.setPosition(SERVO_CLOSED);

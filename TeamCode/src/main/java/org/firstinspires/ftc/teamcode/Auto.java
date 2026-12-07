@@ -1,28 +1,22 @@
 package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.*;
 
+import java.util.List;
 
-import org.firstinspires.ftc.teamcode.subsystems.DriveTrain;
-import org.firstinspires.ftc.teamcode.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-import org.firstinspires.ftc.teamcode.variables.Constants;
-import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.variables.RobotVariables;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import java.lang.reflect.Array;
-import java.util.Arrays;
 
 
 
 @Autonomous (name = "auto")
 public class Auto extends LinearOpMode {
     Robot robot;
+    Limelight limelight;
+
+    private Thread limelightThread;
 
 
     boolean topHive = false;
+    double lastHiveUpdateTime;
 
     //Poses
     private final Poses STARTING_POSE_D = new Poses(56,9,270);
@@ -33,15 +27,41 @@ public class Auto extends LinearOpMode {
     private final Poses RED_FLOWER = new Poses(8,270,270);
     private final Poses PARKED = new Poses(8,105,90);
 
-    final boolean bottomHiveStart=false;
-
-
     public void runOpMode() throws InterruptedException {
         robot = new Robot(hardwareMap);
+        limelight = new Limelight(hardwareMap);
+
+
+        limelightThread = new Thread(() -> {
+            List <int[]> aprilTags;
+            int topUp;
+            int top;
+
+            boolean running =true;
+            while (running) {
+                topUp = 0;
+                aprilTags = limelight.getAprilTags();
+
+                for (int[] tag : aprilTags) {
+                    top = -(((tag[0] - 30) / 4) * 2 + 1); //If top, its 1, if bottom its -1
+                    topUp += top * -(tag[1] * 2 - 1);
+                }
+
+                if (topUp > 0) {
+                    topHive = true;
+                } else if (topUp < 0) {
+                    topHive = false;
+                }
+
+                lastHiveUpdateTime = System.currentTimeMillis();
+            }
+        });
+
+        limelightThread.setPriority(Thread.MIN_PRIORITY);
 
         waitForStart();
+            limelightThread.start();
 
-        if (bottomHiveStart) {
 
             moveCoords(STARTING_POSE_D.getPos(), BOTTOM_HIVE_SHOOTING.getPos(), .5);
             int SHOOTING_VELOCITY = 1815;
@@ -53,17 +73,20 @@ public class Auto extends LinearOpMode {
             sleep(50);
             robot.intake.setIntakePower(0);
 
+
             moveCoords(RED_BOTTOM_CORNER.getPos(), BOTTOM_HIVE_SHOOTING.getPos(), 1);
             robot.shooter.runShootingSequence(SHOOTING_VELOCITY);
 
             moveCoords(BOTTOM_HIVE_SHOOTING.getPos(), PARKED.getPos(), .5);
-        }
+
         robot.driveTrain.moveVector(15, Math.PI/2, .5, 0);
 
         while (opModeIsActive()) {
 
 
         }
+
+        limelightThread.interrupt();
     }
     public void sleep(int milliseconds){
         try {

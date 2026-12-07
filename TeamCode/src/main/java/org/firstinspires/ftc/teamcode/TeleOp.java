@@ -14,6 +14,8 @@ public class TeleOp extends LinearOpMode{
 
     boolean shooting=false;
 
+    double smoothedVelocity = 0;
+
     Robot robot;
     public void runOpMode(){
         //Init
@@ -44,24 +46,24 @@ public class TeleOp extends LinearOpMode{
 
 
             //Controller 2
+            smoothedVelocity=.9*smoothedVelocity+.1*robot.shooter.getShooterVelocity();
+
             telemetry.addData("\n\n\n","\n\n\n");
             telemetry.addData("Shooting Velocity:", shootingVelocity);
-            telemetry.addData("Actual Shooter Speed:", robot.shooter.getShooterVelocity());
+            telemetry.addData("Actual Shooter Speed:", smoothedVelocity);
             telemetry.addData("Intake Power:", robot.intake.getIntakePower());
 
             telemetry.update();
 
-            if (shooting) {robot.shooter.setShooterVelocity(shootingVelocity);}
 
             if(gamepad2.left_bumper) {
                 robot.shooter.setShooterVelocity(shootingVelocity);
             } else if (gamepad2.right_bumper) {
                 robot.shooter.setShooterVelocity(0.0);
-                shooting=false;
+
             }
             if (Math.abs(gamepad2.left_stick_y) >= .3){
                 shootingVelocity-=.2*gamepad2.left_stick_y;
-                if (shooting){robot.shooter.setShooterVelocity(shootingVelocity);}
             }
 
             if (gamepad2.dpad_up){
