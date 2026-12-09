@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode;
+import org.firstinspires.ftc.teamcode.variables.Constants;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import  com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -21,9 +22,13 @@ public class Limelight {
     }
 
     public List<int[]> getAprilTags(){
-        LLResult result = limelight.getLatestResult();
-        if(result == null || !result.isValid()){return null;}
+        limelight.pipelineSwitch(0);
 
+        LLResult result = limelight.getLatestResult();
+
+        while (result.getPipelineIndex() != 0 || result == null || !result.isValid()){
+            result= limelight.getLatestResult();
+        }
 
         List<LLResultTypes.FiducialResult> results = result.getFiducialResults();
 
@@ -39,5 +44,43 @@ public class Limelight {
             aprilTags.add(new int[]{tag.getFiducialId(), upsideDown});
         }
         return aprilTags;
+    }
+
+    public List<double[]> updatePollenList(double posX, double posY, double heading, List<double[]> pollenList) {
+        limelight.pipelineSwitch(1);
+
+        LLResult result = limelight.getLatestResult();
+
+        while (result.getPipelineIndex() != 1 || result == null || !result.isValid()) {
+            result = limelight.getLatestResult();
+        }
+
+        List<LLResultTypes.ColorResult> pollens = result.getColorResults();
+
+        double d; //IN
+        double flatD;
+        double x;
+        double y;
+
+        for (double[] pollen : pollenList) {
+            x = (pollen[0] - posX) * Math.cos(-heading) + (pollen[1] - posY) * Math.sin(-heading);
+            y = -(pollen[0] - posX) * Math.sin(-heading) + (pollen[1] - posY) * Math.cos(-heading);
+
+            if (Math.abs(y + 1.5) < Math.tan(27.25) * x) {
+                pollenList.remove(pollen);
+            }
+        }
+
+
+        for (LLResultTypes.ColorResult pollen : pollens) {
+            d = (2) / Math.sqrt(pollen.getTargetArea());
+            flatD = Math.sqrt(Math.pow(d, 2.0) - Math.pow(Constants.IN_PER_MM * 400, 2.0));
+
+            x = posX + d * Math.cos(Math.toRadians(pollen.getTargetXDegrees()) + heading);
+            y = posY + d * Math.sin(-Math.toRadians(pollen.getTargetXDegrees()) + heading);
+
+            pollenList.add(new double[]{x, y});
+        }
+        return pollenList;
     }
 }
