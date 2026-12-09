@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -10,12 +11,11 @@ public class TeleOp extends LinearOpMode{
     //Vars
     boolean fieldOriented=false;
 
-    double shootingVelocity = 1815;
+    double shootingVelocity = 4700;
 
     boolean shooting=false;
 
     double smoothedVelocity = 0;
-
     Robot robot;
     public void runOpMode(){
         //Init
@@ -30,7 +30,6 @@ public class TeleOp extends LinearOpMode{
             telemetry.addData("Parked?",robot.driveTrain.parked);
             telemetry.addData("Bot Angle:", -robot.driveTrain.getDirection()+" degrees");
             telemetry.addData("Speed Multiplier:",(0.28125 / (gamepad1.left_trigger + .25)) - .125);
-
             //Driving
             robot.driveTrain.move(gamepad1, fieldOriented, gamepad1.left_trigger);
 
@@ -50,20 +49,20 @@ public class TeleOp extends LinearOpMode{
 
             telemetry.addData("\n\n\n","\n\n\n");
             telemetry.addData("Shooting Velocity:", shootingVelocity);
-            telemetry.addData("Actual Shooter Speed:", smoothedVelocity);
+            telemetry.addData("Actual Shooter Speed:", smoothedVelocity*60/28);
             telemetry.addData("Intake Power:", robot.intake.getIntakePower());
 
             telemetry.update();
 
 
             if(gamepad2.left_bumper) {
-                robot.shooter.setShooterVelocity(shootingVelocity);
+                robot.shooter.setShooterVelocity(shootingVelocity*28/60);
             } else if (gamepad2.right_bumper) {
                 robot.shooter.setShooterVelocity(0.0);
 
             }
             if (Math.abs(gamepad2.left_stick_y) >= .3){
-                shootingVelocity-=.2*gamepad2.left_stick_y;
+                shootingVelocity-=.5*gamepad2.left_stick_y;
             }
 
             if (gamepad2.dpad_up){
@@ -76,9 +75,9 @@ public class TeleOp extends LinearOpMode{
             }
 
             if (gamepad2.startWasPressed()){
-                robot.intake.setWiperPos(robot.intake.WIPER_OPEN);
+                robot.intake.wiperDown(true);
             } else if (gamepad2.backWasPressed()){
-                robot.intake.setWiperPos(robot.intake.WIPER_CLOSED);
+                robot.intake.wiperDown(false);
 
             }
 

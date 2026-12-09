@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 import java.util.List;
 
-public class Limelight {
+public class  Limelight {
 
     Limelight3A limelight;
     public Limelight(HardwareMap hwmap){

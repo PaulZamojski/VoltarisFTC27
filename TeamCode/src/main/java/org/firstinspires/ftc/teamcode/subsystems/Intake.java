@@ -10,16 +10,16 @@ import org.firstinspires.ftc.teamcode.variables.Constants;
 import org.firstinspires.ftc.teamcode.variables.RobotVariables;
 
 public class Intake {
-    CRServo leftIntakeServo;
-    Servo rightIntakeServo;
+    Servo lis;
+    Servo ris;
     DcMotorEx intakeMotor;
 
     public final double WIPER_OPEN = 0.334;
     public final double WIPER_CLOSED = 1;
 
     public Intake(HardwareMap hwMap){
-        leftIntakeServo=hwMap.get(CRServo.class,"LIS");
-        rightIntakeServo=hwMap.get(Servo.class,"RIS");
+        lis=hwMap.get(Servo.class,"LIS");
+        ris=hwMap.get(Servo.class,"RIS");
 
         intakeMotor=hwMap.get(DcMotorEx.class, "intake");
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -31,16 +31,18 @@ public class Intake {
 
     public void setIntakePower (double power) {
         intakeMotor.setPower(1*power);
-        setServosPower(-power);
     }
     public double getIntakePower() {return intakeMotor.getPower();}
 
-    public void setServosPower(double powerL){
-        leftIntakeServo.setPower(powerL);
-    }
 
-    public void setWiperPos(double pos){
-        rightIntakeServo.setPosition(pos);
+    public void wiperDown(boolean down){
+        if(down){
+            lis.setPosition(.550);
+            ris.setPosition(.108);
+        } else {
+            lis.setPosition(.140);
+            ris.setPosition(.525);
+        }
     }
 
 }

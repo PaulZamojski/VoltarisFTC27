@@ -1,6 +1,19 @@
 package org.firstinspires.ftc.teamcode;
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import static com.pedropathing.api.Paths.*;
+import com.pedropathing.paths.Path;
+
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
 
 import java.util.List;
 
@@ -10,7 +23,10 @@ import java.util.List;
 @Autonomous (name = "auto")
 public class Auto extends LinearOpMode {
     Robot robot;
-    Limelight limelight;
+    //Limelight limelight;
+
+    private Follower follower;
+    private final PoseFactory p = PoseFactory.degrees();
 
     private Thread limelightThread;
 
@@ -19,20 +35,31 @@ public class Auto extends LinearOpMode {
     double lastHiveUpdateTime;
 
     //Poses
-    private final Poses STARTING_POSE_D = new Poses(56,9,270);
-    private final Poses BOTTOM_HIVE_SHOOTING = new Poses(56, 9, 270);
-    private final Poses TOP_HIVE_SHOOTING = new Poses(56,134,0);
-    private final Poses RED_GARDEN_START = new Poses(18,9,180);
-    private final Poses RED_BOTTOM_CORNER = new Poses(10,8,180);
-    private final Poses RED_FLOWER = new Poses(8,270,270);
-    private final Poses PARKED = new Poses(8,105,90);
+    private final Pose STARTING_POSE_D = p.of(56,9,270);
+    private final Pose BOTTOM_HIVE_SHOOTING = p.of(56, 9, 270);
+    private final Pose TOP_HIVE_SHOOTING = p.of(56,134,0);
+    private final Pose RED_GARDEN_START = p.of(18,9,180);
+    private final Pose RED_BOTTOM_CORNER = p.of(10,8,180);
+    private final Pose RED_FLOWER = p.of(8,270,270);
+    private final Pose PARKED = p.of(8,105,90);
+
+    private Path park() {return line(STARTING_POSE_D, PARKED).linear(STARTING_POSE_D, PARKED);}
+
+
 
     public void runOpMode() throws InterruptedException {
         robot = new Robot(hardwareMap);
-        limelight = new Limelight(hardwareMap);
+        //limelight = new Limelight(hardwareMap);
+
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+
+        assert follower != null;
+        follower.setPose(STARTING_POSE_D);
 
 
         limelightThread = new Thread(() -> {
+            /**
             List <int[]> aprilTags;
             int topUp;
             int top;
@@ -54,15 +81,23 @@ public class Auto extends LinearOpMode {
                 }
 
                 lastHiveUpdateTime = System.currentTimeMillis();
-            }
+
+                **/
+                follower.update();
+                Scheduler.execute();
+            //}
         });
 
         limelightThread.setPriority(Thread.MIN_PRIORITY);
 
         waitForStart();
             limelightThread.start();
+            schedule(follow(follower, park()));
 
 
+
+
+/**
             moveCoords(STARTING_POSE_D.getPos(), BOTTOM_HIVE_SHOOTING.getPos(), .5);
             int SHOOTING_VELOCITY = 1815;
             robot.shooter.runShootingSequence(SHOOTING_VELOCITY);
@@ -80,7 +115,7 @@ public class Auto extends LinearOpMode {
             moveCoords(BOTTOM_HIVE_SHOOTING.getPos(), PARKED.getPos(), .5);
 
         robot.driveTrain.moveVector(15, Math.PI/2, .5, 0);
-
+        **/
         while (opModeIsActive()) {
 
 
