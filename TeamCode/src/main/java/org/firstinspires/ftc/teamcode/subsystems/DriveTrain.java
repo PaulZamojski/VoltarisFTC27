@@ -35,18 +35,18 @@ public class DriveTrain {
 
     
     public DriveTrain(HardwareMap hwMap, GoBildaPinpointDriver pinpoint){
-        lf = hwMap.get(DcMotorEx.class,"fl");
+        lf = hwMap.get(DcMotorEx.class,"lf");
         lf.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         lf.setPower(0.0);
 
-        rf = hwMap.get(DcMotorEx.class,"fr");
+        rf = hwMap.get(DcMotorEx.class,"rf");
         rf.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        lb = hwMap.get(DcMotorEx.class,"bl");
+        lb = hwMap.get(DcMotorEx.class,"lb");
         lb.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         lb.setPower(0.0);
 
-        rb = hwMap.get(DcMotorEx.class,"br");
+        rb = hwMap.get(DcMotorEx.class,"rb");
         rb.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rb.setPower(0.0);
 

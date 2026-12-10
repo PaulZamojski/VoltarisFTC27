@@ -15,6 +15,9 @@ public class TeleOp extends LinearOpMode{
 
     boolean shooting=false;
 
+    double x;
+    double l = 0;
+
     double smoothedVelocity = 0;
     Robot robot;
     public void runOpMode(){
@@ -51,6 +54,8 @@ public class TeleOp extends LinearOpMode{
             telemetry.addData("Shooting Velocity:", shootingVelocity);
             telemetry.addData("Actual Shooter Speed:", smoothedVelocity*60/28);
             telemetry.addData("Intake Power:", robot.intake.getIntakePower());
+            telemetry.addData("Intake pos:", x);
+            telemetry.addData("Left increase", l);
 
             telemetry.update();
 
@@ -66,7 +71,10 @@ public class TeleOp extends LinearOpMode{
             }
 
             if (gamepad2.dpad_up){
-                shootingVelocity=1815;
+                x+=0.002;
+            }
+            if (gamepad2.dpad_down){
+                x-=.002;
             }
 
 
@@ -75,11 +83,12 @@ public class TeleOp extends LinearOpMode{
             }
 
             if (gamepad2.startWasPressed()){
-                robot.intake.wiperDown(true);
-            } else if (gamepad2.backWasPressed()){
-                robot.intake.wiperDown(false);
-
+                robot.intake.wiperDown(false, x, l);
             }
+            if (gamepad2.backWasPressed()){
+                robot.intake.wiperDown(true,x, l);
+            }
+
 
             if (gamepad2.aWasPressed()){
                 robot.intake.setIntakePower(1.0);
@@ -88,6 +97,8 @@ public class TeleOp extends LinearOpMode{
             } else if (gamepad2.yWasPressed()){
                 robot.intake.setIntakePower(-1);
             }
+
+
 
 
 
