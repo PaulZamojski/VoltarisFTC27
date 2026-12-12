@@ -35,11 +35,11 @@ public class Intake {
     public double getIntakePower() {return intakeMotor.getPower();}
 
 
-    public void wiperDown(boolean down, double x, double l){
+    public void wiperDown(boolean down){
 
         if(down){
-            lis.setPosition(.094 +  (.580-.111) + x);
-            ris.setPosition(.111 - x);
+            lis.setPosition(.094 +  (.580-.111) - 0.05);
+            ris.setPosition(.111 + 0.05);
         } else {
             lis.setPosition(.094 - .268);
             ris.setPosition(.580 + .268);

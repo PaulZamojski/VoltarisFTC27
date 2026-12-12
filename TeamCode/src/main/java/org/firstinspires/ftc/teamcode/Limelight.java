@@ -51,7 +51,7 @@ public class  Limelight {
 
         LLResult result = limelight.getLatestResult();
 
-        while (result.getPipelineIndex() != 1 || result == null || !result.isValid()) {
+        while ( result == null || result.getPipelineIndex() != 1) {
             result = limelight.getLatestResult();
         }
 
@@ -61,25 +61,48 @@ public class  Limelight {
         double flatD;
         double x;
         double y;
+        double z;
+        boolean duplicate;
 
-        for (double[] pollen : pollenList) {
-            x = (pollen[0] - posX) * Math.cos(-heading) + (pollen[1] - posY) * Math.sin(-heading);
-            y = -(pollen[0] - posX) * Math.sin(-heading) + (pollen[1] - posY) * Math.cos(-heading);
+        List<Integer> toRemove = new java.util.ArrayList<>();
 
-            if (Math.abs(y + 1.5) < Math.tan(27.25) * x) {
-                pollenList.remove(pollen);
+        for (int i = 0; i < pollenList.size(); i++) {
+            double[] pollen = pollenList.get(i);
+            x = (pollen[0] - posX) * Math.cos(Math.toRadians(heading)) + (pollen[1] - posY) * Math.sin(Math.toRadians(heading));
+            y = -(pollen[0] - posX) * Math.sin(Math.toRadians(heading)) + (pollen[1] - posY) * Math.cos(Math.toRadians(heading));
+
+            if (Math.abs(y + 1.5) < Math.tan(Math.toRadians(27.25)) * x) {
+                toRemove.add(i);
             }
+            }
+
+        for (int i = toRemove.size() - 1; i >= 0; i--) {
+            pollenList.remove((int) toRemove.get(i));
         }
 
 
         for (LLResultTypes.ColorResult pollen : pollens) {
+            duplicate=false;
+
             d = (2) / Math.sqrt(pollen.getTargetArea());
-            flatD = Math.sqrt(Math.pow(d, 2.0) - Math.pow(Constants.IN_PER_MM * 400, 2.0));
+            z = Math.cos(Math.toRadians(90 + pollen.getTargetYDegrees())) * d;
+            flatD = Math.sqrt(Math.pow(d, 2.0) - Math.pow(z, 2.0));
+            z -= Constants.IN_PER_MM * 400;
 
-            x = posX + d * Math.cos(Math.toRadians(pollen.getTargetXDegrees()) + heading);
-            y = posY + d * Math.sin(-Math.toRadians(pollen.getTargetXDegrees()) + heading);
 
-            pollenList.add(new double[]{x, y});
+            x = posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            y = posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
+
+            for (double[] p : pollenList) {
+                if (Math.hypot(p[0] - x, p[1] - y) <= 1) {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (!duplicate) {
+                pollenList.add(new double[]{x, y, z});
+            }
         }
         return pollenList;
     }

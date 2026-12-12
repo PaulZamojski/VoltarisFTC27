@@ -17,8 +17,8 @@ public class Shooter {
     DcMotorEx shootingMotor;
     Servo shootingGate; //Assumed to be 180 degree servo
 
-    public final double SERVO_OPEN = 0.300;
-    public final double SERVO_CLOSED = 0.777;
+    public double SERVO_OPEN = 0.300;
+    public double SERVO_CLOSED = 0.777;
 
     //public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12.0);
 
@@ -45,6 +45,17 @@ public class Shooter {
     public void setShooterVelocity(double ticksPerSecond){
         shootingMotor.setVelocity(ticksPerSecond);
     }
+
+    public void setShooterRPM(double rpm){
+        double ticksPerSecond = rpm * (Constants.TICKS_PER_REVOLUTION / 60.0);
+        setShooterVelocity(ticksPerSecond);
+    }
+
+    public double getShooterRPM(){
+        double ticksPerSecond = shootingMotor.getVelocity();
+        return ticksPerSecond * (60.0 / Constants.TICKS_PER_REVOLUTION);
+    }
+
     public double getShooterVelocity(){
         return shootingMotor.getVelocity();
     }
