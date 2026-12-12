@@ -18,7 +18,7 @@ public class Shooter {
     Servo shootingGate; //Assumed to be 180 degree servo
 
     public double SERVO_OPEN = 0.300;
-    public double SERVO_CLOSED = 0.777;
+    public double SERVO_CLOSED = .835;
 
     //public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12.0);
 

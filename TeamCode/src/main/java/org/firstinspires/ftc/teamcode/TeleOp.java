@@ -54,8 +54,8 @@ public class TeleOp extends LinearOpMode{
             telemetry.addData("Shooting Velocity:", shootingVelocity);
             telemetry.addData("Actual Shooter Speed:", smoothedVelocity*60/28);
             telemetry.addData("Intake Power:", robot.intake.getIntakePower());
-            //telemetry.addData("Intake pos:", x);
-            //telemetry.addData("Left increase", l);
+            telemetry.addData("Intake pos:", x);
+            telemetry.addData("Left increase", l);
 
             telemetry.update();
 
@@ -72,20 +72,16 @@ public class TeleOp extends LinearOpMode{
 
             if (gamepad2.dpad_up){
                 x+=0.002;
-                robot.shooter.SERVO_OPEN = x;
             }
             if (gamepad2.dpad_down){
                 x-=.002;
-                robot.shooter.SERVO_OPEN = x;
             }
 
             if (gamepad2.dpad_right){
                 l+=.002;
-                robot.shooter.SERVO_CLOSED = l;
             }
             if (gamepad2.dpad_left){
                 l-=.002;
-                robot.shooter.SERVO_CLOSED = l;
             }
 
 
@@ -94,10 +90,10 @@ public class TeleOp extends LinearOpMode{
             }
 
             if (gamepad2.startWasPressed()){
-                robot.intake.wiperDown(true);
+                robot.intake.wiperDown(true,x,l);
             }
             if (gamepad2.backWasPressed()){
-                robot.intake.wiperDown(false);
+                robot.intake.wiperDown(false,x,l);
             }
 
 

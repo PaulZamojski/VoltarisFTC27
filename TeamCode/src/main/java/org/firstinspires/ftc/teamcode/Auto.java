@@ -48,12 +48,12 @@ public class Auto extends LinearOpMode {
     //Poses
     private final Pose STARTING_POSE_D = p.of(56,9,270);
     private final Pose BOTTOM_HIVE_SHOOTING = p.of(56, 9, 270);
-    private final Pose TOP_HIVE_SHOOTING = p.of(56,134,0);
+    private final Pose TOP_HIVE_SHOOTING = p.of(56,135,0);
     private final Pose RED_GARDEN_START = p.of(18,9,180);
     private final Pose RED_BOTTOM_CORNER = p.of(10,8,180);
-    private final Pose RED_FLOWER = p.of(144,48,270);
-    private final Pose RED_FLOWER_TOP = p.of(48,144,90);
-    private final Pose PARKED = p.of(8,105,90);
+    private final Pose RED_FLOWER = p.of(9,48,270);
+    private final Pose RED_FLOWER_TOP = p.of(48,144-10,90);
+    private final Pose PARKED = p.of(9,105,90);
 
     private final Pose LEFT_CONTROL = p.of(10, 72, 0);
 
