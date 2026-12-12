@@ -25,8 +25,10 @@ public class  Limelight {
         limelight.pipelineSwitch(0);
 
         LLResult result = limelight.getLatestResult();
+        long start = System.currentTimeMillis();
 
-        while (result.getPipelineIndex() != 0 || result == null || !result.isValid()){
+        while (result.getPipelineIndex() != 0 || result == null){
+            if (System.currentTimeMillis() - start > 200) return new java.util.ArrayList<>();
             result= limelight.getLatestResult();
         }
 
@@ -49,23 +51,11 @@ public class  Limelight {
     public List<double[]> updatePollenList(double posX, double posY, double heading, List<double[]> pollenList) {
         limelight.pipelineSwitch(1);
 
-        LLResult result = limelight.getLatestResult();
 
-        while ( result == null || result.getPipelineIndex() != 1) {
-            result = limelight.getLatestResult();
-        }
-
-        List<LLResultTypes.ColorResult> pollens = result.getColorResults();
-
-        double d; //IN
-        double flatD;
         double x;
         double y;
-        double z;
-        boolean duplicate;
 
         List<Integer> toRemove = new java.util.ArrayList<>();
-
         for (int i = 0; i < pollenList.size(); i++) {
             double[] pollen = pollenList.get(i);
             x = (pollen[0] - posX) * Math.cos(Math.toRadians(heading)) + (pollen[1] - posY) * Math.sin(Math.toRadians(heading));
@@ -74,24 +64,53 @@ public class  Limelight {
             if (Math.abs(y + 1.5) < Math.tan(Math.toRadians(27.25)) * x) {
                 toRemove.add(i);
             }
-            }
+        }
 
         for (int i = toRemove.size() - 1; i >= 0; i--) {
             pollenList.remove((int) toRemove.get(i));
         }
 
+        LLResult result = limelight.getLatestResult();
+        long start = System.currentTimeMillis();
+
+
+        while (result.getPipelineIndex() != 1 || result == null){
+            if (System.currentTimeMillis() - start > 200) return pollenList;
+            result = limelight.getLatestResult();
+        }
+
+        List<LLResultTypes.ColorResult> pollens = result.getColorResults();
+
+        double d; //IN
+        double flatD;
+
+        double z;
+        boolean duplicate;
+
+
+
+
+
 
         for (LLResultTypes.ColorResult pollen : pollens) {
             duplicate=false;
+            final double CAM_FORWARD = 5.5;
+            final double CAM_LEFT    = 1.0/8;
 
-            d = (2) / Math.sqrt(pollen.getTargetArea());
+
+
+            double h = Math.toRadians(heading);
+            double camX = posX + CAM_FORWARD * Math.cos(h) - CAM_LEFT * Math.sin(h);   // camera position on the field
+            double camY = posY + CAM_FORWARD * Math.sin(h) + CAM_LEFT * Math.cos(h);
+
+            d = (27.9) / Math.sqrt(pollen.getTargetArea());
             z = Math.cos(Math.toRadians(90 + pollen.getTargetYDegrees())) * d;
             flatD = Math.sqrt(Math.pow(d, 2.0) - Math.pow(z, 2.0));
-            z -= Constants.IN_PER_MM * 400;
+            z += Constants.IN_PER_MM * 400;
 
 
-            x = posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
-            y = posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            x = camX + posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            y = camY + posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
 
             for (double[] p : pollenList) {
                 if (Math.hypot(p[0] - x, p[1] - y) <= 1) {

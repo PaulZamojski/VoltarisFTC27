@@ -11,11 +11,11 @@ public class TeleOp extends LinearOpMode{
     //Vars
     boolean fieldOriented=false;
 
-    double shootingVelocity = 4700;
+    double shootingVelocity = 3360;
 
     boolean shooting=false;
 
-    double x = .3;
+    double p = 1.2;
     double l = .777;
 
     double smoothedVelocity = 0;
@@ -54,7 +54,7 @@ public class TeleOp extends LinearOpMode{
             telemetry.addData("Shooting Velocity:", shootingVelocity);
             telemetry.addData("Actual Shooter Speed:", smoothedVelocity*60/28);
             telemetry.addData("Intake Power:", robot.intake.getIntakePower());
-            telemetry.addData("Intake pos:", x);
+            telemetry.addData("P:", p);
             telemetry.addData("Left increase", l);
 
             telemetry.update();
@@ -71,10 +71,12 @@ public class TeleOp extends LinearOpMode{
             }
 
             if (gamepad2.dpad_up){
-                x+=0.002;
+                p+=0.02;
+                robot.shooter.setPidf(p, 0 , 0, 12);
             }
             if (gamepad2.dpad_down){
-                x-=.002;
+                p-=.02;
+                robot.shooter.setPidf(p, 0 , 0, 12);
             }
 
             if (gamepad2.dpad_right){
@@ -85,15 +87,20 @@ public class TeleOp extends LinearOpMode{
             }
 
 
+
             if(gamepad2.leftTriggerWasPressed()){
                 robot.shooter.allowBalls();
             }
 
+            if (gamepad2.rightTriggerWasPressed()){
+                shootingVelocity=3360;
+            }
+
             if (gamepad2.startWasPressed()){
-                robot.intake.wiperDown(true,x,l);
+                robot.intake.wiperDown(true);
             }
             if (gamepad2.backWasPressed()){
-                robot.intake.wiperDown(false,x,l);
+                robot.intake.wiperDown(false);
             }
 
 

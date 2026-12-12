@@ -41,14 +41,14 @@ public class Auto extends LinearOpMode {
     boolean topHive = false;
     double lastHiveUpdateTime;
 
-    List<double[]> pollenList;
+    List<double[]> pollenList = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     final int SHOOTING_VELOCITY = 3360;
 
     //Poses
     private final Pose STARTING_POSE_D = p.of(56,9,270);
     private final Pose BOTTOM_HIVE_SHOOTING = p.of(56, 9, 270);
-    private final Pose TOP_HIVE_SHOOTING = p.of(56,135,0);
+    private final Pose TOP_HIVE_SHOOTING = p.of(56,135,90);
     private final Pose RED_GARDEN_START = p.of(18,9,180);
     private final Pose RED_BOTTOM_CORNER = p.of(10,8,180);
     private final Pose RED_FLOWER = p.of(9,48,270);
@@ -63,7 +63,7 @@ public class Auto extends LinearOpMode {
 
     private void runPath(Path path) {
         follower.follow(path);
-        while (opModeIsActive() && !follower.atParametricEnd()) {
+        while (opModeIsActive() && !follower.atParametricEnd() && (getRuntime() < 25 || path == park())) {
             follower.update();
         }
     }
@@ -114,11 +114,10 @@ public class Auto extends LinearOpMode {
 
                 lastHiveUpdateTime = System.currentTimeMillis();
 
+                pollenList=limelight.updatePollenList(follower.pose().x(),follower.pose().y(),Math.toDegrees(follower.pose().heading()),pollenList);
 
-                pollenList=limelight.updatePollenList(follower.pose().x(),follower.pose().y(),follower.pose().heading(),pollenList);
 
 
-                follower.update();
                 Scheduler.execute();
             }
         });
@@ -185,6 +184,7 @@ public class Auto extends LinearOpMode {
                     runPath(curve(follower.pose(), LEFT_CONTROL, BOTTOM_HIVE_SHOOTING).tangent());
                 }
             }
+            shoot4x();
         }
 
         runPath(pathTo(PARKED));
@@ -201,7 +201,9 @@ public class Auto extends LinearOpMode {
 
     public void shoot4x() {
         for (int i = 0; i < 4; i++) {
-            while (Math.abs(SHOOTING_VELOCITY - shooter.getShooterRPM()) > 10) {}
+            if (getRuntime() >= 25) break;
+            while (Math.abs(SHOOTING_VELOCITY - shooter.getShooterRPM()) > 10) {if (getRuntime() >= 25) break;}
+            if (getRuntime() >= 25) break;
             shooter.allowBalls();
         }
 
