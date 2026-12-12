@@ -26,7 +26,7 @@ public class  Limelight {
 
         LLResult result = limelight.getLatestResult();
 
-        while (result.getPipelineIndex() != 0 || result == null || !result.isValid()){
+        while (result.getPipelineIndex() != 0){
             result= limelight.getLatestResult();
         }
 
@@ -51,7 +51,7 @@ public class  Limelight {
 
         LLResult result = limelight.getLatestResult();
 
-        while ( result == null || result.getPipelineIndex() != 1) {
+        while (result.getPipelineIndex() != 1) {
             result = limelight.getLatestResult();
         }
 
@@ -84,14 +84,14 @@ public class  Limelight {
         for (LLResultTypes.ColorResult pollen : pollens) {
             duplicate=false;
 
-            d = (2) / Math.sqrt(pollen.getTargetArea());
+            d = (27.9) / Math.sqrt(pollen.getTargetArea());
             z = Math.cos(Math.toRadians(90 + pollen.getTargetYDegrees())) * d;
             flatD = Math.sqrt(Math.pow(d, 2.0) - Math.pow(z, 2.0));
-            z -= Constants.IN_PER_MM * 400;
+            z += Constants.IN_PER_MM * 400;
 
 
-            x = posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
-            y = posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            x = 1.0/8 + posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            y = 5.5 + posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
 
             for (double[] p : pollenList) {
                 if (Math.hypot(p[0] - x, p[1] - y) <= 1) {

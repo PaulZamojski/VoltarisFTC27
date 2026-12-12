@@ -20,7 +20,12 @@ public class Shooter {
     public double SERVO_OPEN = 0.300;
     public double SERVO_CLOSED = .835;
 
-    //public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12.0);
+    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12);
+
+    public void setPidf(double p, double i, double d, double f){
+        pidfCoefficients = new PIDFCoefficients(p, i, d, f);
+        shootingMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+    }
 
     public Shooter(HardwareMap hwMap){
         shootingMotor=hwMap.get(DcMotorEx.class,"shooter");
@@ -29,7 +34,7 @@ public class Shooter {
         shootingMotor.setPower(0.0);
         shootingMotor.setVelocity(0.0);
 
-        //shootingMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        shootingMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
         shootingGate=hwMap.get(Servo.class, "shootGate");
         shootingGate.setPosition(SERVO_CLOSED);
