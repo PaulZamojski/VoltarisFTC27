@@ -20,7 +20,7 @@ public class Shooter {
     public double SERVO_OPEN = 0.300;
     public double SERVO_CLOSED = .835;
 
-    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.1, 0.0, 0.0, 12);
+    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(1.2, 0.0, 0.0, 12);
 
     public void setPidf(double p, double i, double d, double f){
         pidfCoefficients = new PIDFCoefficients(p, i, d, f);

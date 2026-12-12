@@ -63,7 +63,14 @@ public class Auto extends LinearOpMode {
 
     private void runPath(Path path) {
         follower.follow(path);
-        while (opModeIsActive() && !follower.atParametricEnd() && (getRuntime() < 25 || path == park())) {
+        while (opModeIsActive() && !follower.atParametricEnd() && (getRuntime() < 25)) {
+            follower.update();
+        }
+    }
+
+    private void runPathNoDeadline(Path path) {
+        follower.follow(path);
+        while (opModeIsActive() && !follower.atParametricEnd()) {
             follower.update();
         }
     }
@@ -187,7 +194,7 @@ public class Auto extends LinearOpMode {
             shoot4x();
         }
 
-        runPath(pathTo(PARKED));
+        runPathNoDeadline(pathTo(PARKED));
 
         limelightThread.interrupt();
     }

@@ -27,7 +27,7 @@ public class  Limelight {
         LLResult result = limelight.getLatestResult();
         long start = System.currentTimeMillis();
 
-        while (result.getPipelineIndex() != 0 || result == null){
+        while (result == null || result.getPipelineIndex() != 0){
             if (System.currentTimeMillis() - start > 200) return new java.util.ArrayList<>();
             result= limelight.getLatestResult();
         }
@@ -50,6 +50,14 @@ public class  Limelight {
 
     public List<double[]> updatePollenList(double posX, double posY, double heading, List<double[]> pollenList) {
         limelight.pipelineSwitch(1);
+        final double CAM_FORWARD = 5.5;
+        final double CAM_LEFT    = -1.0/8;
+
+
+
+        double h = Math.toRadians(heading);
+        double camX = posX + CAM_FORWARD * Math.cos(h) - CAM_LEFT * Math.sin(h);
+        double camY = posY + CAM_FORWARD * Math.sin(h) + CAM_LEFT * Math.cos(h);
 
 
         double x;
@@ -61,7 +69,7 @@ public class  Limelight {
             x = (pollen[0] - posX) * Math.cos(Math.toRadians(heading)) + (pollen[1] - posY) * Math.sin(Math.toRadians(heading));
             y = -(pollen[0] - posX) * Math.sin(Math.toRadians(heading)) + (pollen[1] - posY) * Math.cos(Math.toRadians(heading));
 
-            if (Math.abs(y + 1.5) < Math.tan(Math.toRadians(27.25)) * x) {
+            if (x > CAM_FORWARD && Math.abs(y - CAM_LEFT) < Math.tan(Math.toRadians(27.25)) * (x - CAM_FORWARD)) {
                 toRemove.add(i);
             }
         }
@@ -74,7 +82,7 @@ public class  Limelight {
         long start = System.currentTimeMillis();
 
 
-        while (result.getPipelineIndex() != 1 || result == null){
+        while (result==null || result.getPipelineIndex() != 1){
             if (System.currentTimeMillis() - start > 200) return pollenList;
             result = limelight.getLatestResult();
         }
@@ -94,14 +102,7 @@ public class  Limelight {
 
         for (LLResultTypes.ColorResult pollen : pollens) {
             duplicate=false;
-            final double CAM_FORWARD = 5.5;
-            final double CAM_LEFT    = 1.0/8;
-
-
-
-            double h = Math.toRadians(heading);
-            double camX = posX + CAM_FORWARD * Math.cos(h) - CAM_LEFT * Math.sin(h);   // camera position on the field
-            double camY = posY + CAM_FORWARD * Math.sin(h) + CAM_LEFT * Math.cos(h);
+;
 
             d = (27.9) / Math.sqrt(pollen.getTargetArea());
             z = Math.cos(Math.toRadians(90 + pollen.getTargetYDegrees())) * d;
@@ -109,8 +110,8 @@ public class  Limelight {
             z += Constants.IN_PER_MM * 400;
 
 
-            x = camX + posX + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
-            y = camY + posY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            x = camX  + flatD * Math.cos(Math.toRadians(heading - pollen.getTargetXDegrees()));
+            y = camY + flatD * Math.sin(Math.toRadians(heading - pollen.getTargetXDegrees()));
 
             for (double[] p : pollenList) {
                 if (Math.hypot(p[0] - x, p[1] - y) <= 1) {
